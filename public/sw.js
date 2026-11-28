@@ -1,5 +1,5 @@
-/* Minimal service worker for PWA installability. */
-const CACHE = 'fza3ha-v1';
+/* Minimal service worker: offline cache + always-fresh pages. */
+const CACHE = 'fza3ha-v2';
 const CORE = ['/', '/admin/', '/manifest.webmanifest', '/admin-manifest.webmanifest', '/logo-256.webp'];
 
 self.addEventListener('install', (event) => {
@@ -21,6 +21,27 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+
+  const accept = req.headers.get('accept') || '';
+  const isPage = req.mode === 'navigate' || accept.includes('text/html');
+
+  // Pages: network first so new deploys show up immediately.
+  if (isPage) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(req).then((hit) => hit || caches.match('/'))),
+    );
+    return;
+  }
+
+  // Assets: cache first, refresh in the background.
   event.respondWith(
     caches.match(req).then((cached) => {
       const net = fetch(req)
