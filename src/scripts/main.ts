@@ -170,11 +170,19 @@ if (form) {
     const name = String(data.get('name') || '');
     const from = String(data.get('email') || '');
     const message = String(data.get('message') || '');
+    const replyMarkup = {
+      inline_keyboard: [[
+        {
+          text: '✉️ رد على الإيميل',
+          url: `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(from)}&su=${encodeURIComponent('رد: FZA3HA — ' + name)}`,
+        },
+      ]],
+    };
     const text = `📩 رسالة جديدة من موقع FZA3HA\n\n👤 الاسم: ${name}\n✉️ الإيميل: ${from}\n\n${message}`;
     const res = await fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: tgChat, text, disable_web_page_preview: true }),
+      body: JSON.stringify({ chat_id: tgChat, text, disable_web_page_preview: true, reply_markup: replyMarkup }),
     });
     const json = await res.json().catch(() => null);
     if (!json || json.ok !== true) {
