@@ -155,7 +155,7 @@ document.querySelectorAll<HTMLElement>('[data-copy]').forEach((button) => {
 const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
 if (form) {
   const status = form.querySelector<HTMLElement>('[data-status]');
-  const endpoint = form.dataset.endpoint?.trim() || '';
+  const fallback = form.querySelector<HTMLAnchorElement>('[data-gmail-fallback]');
   const email = form.dataset.email?.trim() || '';
   let messages: Record<string, string> = {};
   try {
@@ -164,7 +164,22 @@ if (form) {
     messages = {};
   }
 
-  form.addEventListener('submit', async (event) => {
+  const gmailLink = (data: FormData) => {
+    const name = String(data.get('name') || '');
+    const from = String(data.get('email') || '');
+    const message = String(data.get('message') || '');
+    const subject = `FZA3HA — ${name}`;
+    const body = `${message}\n\n— ${name} (${from})`;
+    return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  };
+
+  const showFallback = (data: FormData) => {
+    if (!fallback) return;
+    fallback.href = gmailLink(data);
+    fallback.classList.add('is-on');
+  };
+
+  form.addEventListener('submit', (event) => {
     event.preventDefault();
     if (!form.reportValidity()) return;
     if (!status) return;
@@ -172,50 +187,34 @@ if (form) {
     const data = new FormData(form);
     if (data.get('company')) return; // honeypot
 
-    status.dataset.state = '';
-    status.textContent = messages.sending || '…';
+    if (!email) {
+      status.dataset.state = 'err';
+      status.textContent = messages.none || 'Not configured';
+      return;
+    }
 
-    if (endpoint) {
-      try {
-        const response = await fetch(endpoint, {
-          method: 'POST',
-          body: data,
-          headers: { Accept: 'application/json' },
-        });
-        let ok = response.ok;
-        let detail = '';
+    const url = gmailLink(data);
+    let opened = false;
+    try {
+      const win = window.open(url, '_blank');
+      if (win) {
+        opened = true;
         try {
-          const json = await response.json();
-          if (json && (json.success === false || json.success === 'false')) ok = false;
-          if (json && json.message) detail = String(json.message);
+          win.opener = null;
         } catch {
-          /* non-JSON response (e.g. FormSubmit activation page) */
+          /* ignore */
         }
-        if (!ok) throw new Error(detail || 'request failed');
-        status.dataset.state = 'ok';
-        status.textContent = messages.ok || 'OK';
-        form.reset();
-      } catch (error) {
-        status.dataset.state = 'err';
-        status.textContent =
-          error instanceof Error && error.message
-            ? error.message
-            : messages.err || 'Error';
       }
-      return;
+    } catch {
+      opened = false;
     }
 
-    if (email) {
-      const subject = encodeURIComponent(`FZA3HA — ${String(data.get('name') || '')}`);
-      const body = encodeURIComponent(`${String(data.get('message') || '')}\n\n— ${String(data.get('email') || '')}`);
-      window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
-      status.dataset.state = 'ok';
-      status.textContent = messages.mailto || 'Opening mail app…';
-      return;
-    }
-
-    status.dataset.state = 'err';
-    status.textContent = messages.none || 'Not configured';
+    showFallback(data);
+    status.dataset.state = opened ? 'ok' : 'err';
+    status.textContent = opened
+      ? messages.opened || messages.gmail || 'Opened Gmail'
+      : messages.fallback || messages.err || 'Error';
+    if (opened) form.reset();
   });
 }
 

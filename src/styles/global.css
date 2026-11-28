@@ -1909,9 +1909,12 @@ html.no-js [data-reveal] {
 }
 
 
-.about__download { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; font-family: var(--font-mono); font-size: .72rem; letter-spacing: .12em; color: var(--dim); text-transform: uppercase; transition: color .25s; }
-.about__download:hover { color: var(--white); }
+.contact__mailactions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-block-start: 14px; }
+.contact__mailto { margin-block-start: 0; }
+.contact__altmail { font-size: 0.78rem; color: var(--dim); text-decoration: underline; text-underline-offset: 3px; transition: color 0.25s; }
+.contact__altmail:hover { color: var(--white); }
 
-
-.contact__mailto { margin-block-start: 14px; }
+.form__fallback { display: none; align-items: center; gap: 8px; margin-block-start: 14px; padding: 10px 18px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.22); font-size: 0.82rem; color: var(--white); transition: background 0.25s, border-color 0.25s; }
+.form__fallback.is-on { display: inline-flex; }
+.form__fallback:hover { background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.4); }
 
