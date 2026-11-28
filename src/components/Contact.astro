@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-import { site, pick, activeSocials } from '../lib/content';
+import { site, pick, activeSocials, telegram } from '../lib/content';
 import { t, type Lang } from '../lib/i18n';
 
 interface Props {
@@ -102,6 +102,8 @@ const gmailHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComp
         data-contact-form
         data-endpoint={site.formEndpoint}
         data-email={site.email}
+        data-tg-token={telegram.token || ''}
+        data-tg-chat={telegram.chat || ''}
         data-messages={JSON.stringify(messages)}
         action={site.formEndpoint || undefined}
         method="post"

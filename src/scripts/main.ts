@@ -157,12 +157,30 @@ if (form) {
   const status = form.querySelector<HTMLElement>('[data-status]');
   const fallback = form.querySelector<HTMLAnchorElement>('[data-gmail-fallback]');
   const email = form.dataset.email?.trim() || '';
+  const tgToken = form.dataset.tgToken?.trim() || '';
+  const tgChat = form.dataset.tgChat?.trim() || '';
   let messages: Record<string, string> = {};
   try {
     messages = JSON.parse(form.dataset.messages || '{}');
   } catch {
     messages = {};
   }
+
+  const sendTelegram = async (data: FormData) => {
+    const name = String(data.get('name') || '');
+    const from = String(data.get('email') || '');
+    const message = String(data.get('message') || '');
+    const text = `📩 رسالة جديدة من موقع FZA3HA\n\n👤 الاسم: ${name}\n✉️ الإيميل: ${from}\n\n${message}`;
+    const res = await fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: tgChat, text, disable_web_page_preview: true }),
+    });
+    const json = await res.json().catch(() => null);
+    if (!json || json.ok !== true) {
+      throw new Error(json?.description || 'telegram failed');
+    }
+  };
 
   const gmailLink = (data: FormData) => {
     const name = String(data.get('name') || '');
@@ -179,7 +197,7 @@ if (form) {
     fallback.classList.add('is-on');
   };
 
-  form.addEventListener('submit', (event) => {
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (!form.reportValidity()) return;
     if (!status) return;
@@ -187,9 +205,26 @@ if (form) {
     const data = new FormData(form);
     if (data.get('company')) return; // honeypot
 
-    if (!email) {
+    if (!email && !(tgToken && tgChat)) {
       status.dataset.state = 'err';
       status.textContent = messages.none || 'Not configured';
+      return;
+    }
+
+    if (tgToken && tgChat) {
+      status.dataset.state = '';
+      status.textContent = messages.sending || '…';
+      fallback?.classList.remove('is-on');
+      try {
+        await sendTelegram(data);
+        status.dataset.state = 'ok';
+        status.textContent = messages.ok || 'OK';
+        form.reset();
+      } catch {
+        status.dataset.state = 'err';
+        status.textContent = messages.fallback || messages.err || 'Error';
+        if (email) showFallback(data);
+      }
       return;
     }
 

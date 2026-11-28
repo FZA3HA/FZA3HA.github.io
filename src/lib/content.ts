@@ -2,6 +2,7 @@ import siteJson from '../data-plain/site.json';
 import programsJson from '../data-plain/programs.json';
 import sitesJson from '../data-plain/sites.json';
 import linksJson from '../data-plain/links.json';
+import telegramJson from '../data/telegram.json';
 import thumbsJson from '../data/thumbs.json';
 import type { Lang, LocaleText } from './i18n';
 
@@ -49,6 +50,9 @@ export const site = siteJson as unknown as Site;
 export const programs = programsJson as unknown as Project[];
 export const sites = sitesJson as unknown as Project[];
 export const links = linksJson as unknown as LinkItem[];
+
+/** Telegram bot used by the contact form (public by design, like any client key). */
+export const telegram = telegramJson as { token?: string; chat?: string };
 
 /** Auto-generated at build time by scripts/fetch-thumbs.mjs */
 export const thumbs = thumbsJson as Record<string, string>;
