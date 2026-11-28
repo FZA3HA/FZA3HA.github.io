@@ -22,7 +22,6 @@ const messages = {
 
 const subject = 'FZA3HA — ' + (lang === 'ar' ? 'تواصل' : 'Contact');
 const bodyText = lang === 'ar' ? 'الاسم: \nالبريد: \nالرسالة: ' : 'Name: \nEmail: \nMessage: ';
-const mailtoHref = `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
 const gmailHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(site.email || '')}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
 ---
 
@@ -38,27 +37,6 @@ const gmailHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComp
 
         {
           site.email && (
-            <div class="contact__mailrow">
-              <a class="contact__mail" href={`mailto:${site.email}`}>
-                <Icon name="mail" size={16} />
-                {site.email}
-              </a>
-              <button
-                class="icon-btn"
-                type="button"
-                data-copy={site.email}
-                data-copied={t(lang, 'contact.copied')}
-                aria-label={t(lang, 'contact.copy')}
-                title={t(lang, 'contact.copy')}
-              >
-                <Icon name="copy" size={16} />
-              </button>
-            </div>
-          )
-        }
-
-        {
-          site.email && (
             <div class="contact__mailactions">
               <a
                 class="btn btn--ghost btn--sm contact__mailto"
@@ -68,9 +46,6 @@ const gmailHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComp
               >
                 <Icon name="mail" size={16} />
                 {lang === 'ar' ? 'تواصل معنا' : 'Contact us'}
-              </a>
-              <a class="contact__altmail" href={mailtoHref}>
-                {t(lang, 'contact.altMail')}
               </a>
             </div>
           )
