@@ -34,41 +34,6 @@ const gmailHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComp
           {t(lang, 'contact.title')}
         </h2>
         <p class="contact__lead">{t(lang, 'contact.lead')}</p>
-
-        {
-          site.email && (
-            <div class="contact__mailactions">
-              <a
-                class="btn btn--ghost btn--sm contact__mailto"
-                href={gmailHref}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Icon name="mail" size={16} />
-                {lang === 'ar' ? 'تواصل معنا' : 'Contact us'}
-              </a>
-            </div>
-          )
-        }
-
-        {
-          activeSocials.length > 0 && (
-            <div class="contact__socials">
-              {activeSocials.map((social) => (
-                <a
-                  class="icon-btn"
-                  href={social.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={social.label}
-                  title={social.label}
-                >
-                  <Icon name={social.icon} size={19} />
-                </a>
-              ))}
-            </div>
-          )
-        }
       </div>
 
       <form
@@ -105,11 +70,6 @@ const gmailHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComp
             {t(lang, 'contact.send')}
             <Icon name="arrow-up-right" size={18} />
           </button>
-          <p class="form__note">
-            {site.email
-              ? `${t(lang, 'contact.or')} ${site.email}`
-              : t(lang, 'contact.noEndpoint')}
-          </p>
         </div>
 
         <p class="form__status" data-status role="status" aria-live="polite"></p>
@@ -124,6 +84,41 @@ const gmailHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComp
           <Icon name="mail" size={16} />
           {t(lang, 'contact.gmail')}
         </a>
+
+        {
+          site.email && (
+            <div class="contact__mailactions">
+              <a
+                class="btn btn--ghost btn--sm contact__mailto"
+                href={gmailHref}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Icon name="mail" size={16} />
+                {lang === 'ar' ? 'تواصل معنا' : 'Contact us'}
+              </a>
+            </div>
+          )
+        }
+
+        {
+          activeSocials.length > 0 && (
+            <div class="contact__socials">
+              {activeSocials.map((social) => (
+                <a
+                  class="icon-btn"
+                  href={social.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={social.label}
+                  title={social.label}
+                >
+                  <Icon name={social.icon} size={19} />
+                </a>
+              ))}
+            </div>
+          )
+        }
       </form>
     </div>
   </div>
