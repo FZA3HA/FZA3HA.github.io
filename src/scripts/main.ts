@@ -157,8 +157,10 @@ if (form) {
   const status = form.querySelector<HTMLElement>('[data-status]');
   const fallback = form.querySelector<HTMLAnchorElement>('[data-gmail-fallback]');
   const email = form.dataset.email?.trim() || '';
+  const tgEndpoint = form.dataset.tgEndpoint?.trim() || '';
   const tgToken = form.dataset.tgToken?.trim() || '';
   const tgChat = form.dataset.tgChat?.trim() || '';
+  const openedAt = Date.now();
   let messages: Record<string, string> = {};
   try {
     messages = JSON.parse(form.dataset.messages || '{}');
@@ -190,6 +192,28 @@ if (form) {
     }
   };
 
+  /**
+   * Preferred path: the Cloudflare Worker holds the bot token server-side, so
+   * nothing secret ever ships to the browser.
+   */
+  const sendViaWorker = async (data: FormData) => {
+    const res = await fetch(tgEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: String(data.get('name') || ''),
+        email: String(data.get('email') || ''),
+        message: String(data.get('message') || ''),
+        company: String(data.get('company') || ''),
+        elapsed: Date.now() - openedAt,
+      }),
+    });
+    const json = await res.json().catch(() => null);
+    if (!res.ok || !json || json.ok !== true) {
+      throw new Error(json?.error || 'worker failed');
+    }
+  };
+
   const gmailLink = (data: FormData) => {
     const name = String(data.get('name') || '');
     const from = String(data.get('email') || '');
@@ -213,18 +237,19 @@ if (form) {
     const data = new FormData(form);
     if (data.get('company')) return; // honeypot
 
-    if (!email && !(tgToken && tgChat)) {
+    if (!email && !tgEndpoint && !(tgToken && tgChat)) {
       status.dataset.state = 'err';
       status.textContent = messages.none || 'Not configured';
       return;
     }
 
-    if (tgToken && tgChat) {
+    if (tgEndpoint || (tgToken && tgChat)) {
       status.dataset.state = '';
       status.textContent = messages.sending || '…';
       fallback?.classList.remove('is-on');
       try {
-        await sendTelegram(data);
+        if (tgEndpoint) await sendViaWorker(data);
+        else await sendTelegram(data);
         status.dataset.state = 'ok';
         status.textContent = messages.ok || 'OK';
         form.reset();

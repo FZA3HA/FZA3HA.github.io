@@ -51,8 +51,12 @@ export const programs = programsJson as unknown as Project[];
 export const sites = sitesJson as unknown as Project[];
 export const links = linksJson as unknown as LinkItem[];
 
-/** Telegram bot used by the contact form (public by design, like any client key). */
-export const telegram = telegramJson as { token?: string; chat?: string };
+/**
+ * Contact form relay. Prefer `endpoint` (a Cloudflare Worker that holds the bot
+ * token server-side); the legacy `token` + `chat` pair is only used while a
+ * worker endpoint is not configured yet.
+ */
+export const telegram = telegramJson as { endpoint?: string; token?: string; chat?: string };
 
 /** Auto-generated at build time by scripts/fetch-thumbs.mjs */
 export const thumbs = thumbsJson as Record<string, string>;
