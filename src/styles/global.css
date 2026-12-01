@@ -54,8 +54,20 @@
 }
 
 html[lang='en'] {
-  --font-display: 'Space Grotesk', system-ui, sans-serif;
-  --font-body: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Caveat', 'Space Grotesk', cursive;
+  --font-body: 'Caveat', 'Space Grotesk', cursive;
+  --font-latin: 'Caveat', 'Space Grotesk', cursive;
+}
+html[lang='en'] body {
+  font-size: 18px;
+  line-height: 1.55;
+}
+html[lang='en'] .contact__title,
+html[lang='en'] .hero__title,
+html[lang='en'] h1,
+html[lang='en'] h2,
+html[lang='en'] h3 {
+  letter-spacing: 0;
 }
 
 /* ---------- reset ---------- */
