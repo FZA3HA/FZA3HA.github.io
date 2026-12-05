@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-import { sites, pick, initials, placeholderStyle, thumbFor } from '../lib/content';
+import { sites, pick, initials, placeholderStyle, thumbFor, isVisibleNow } from '../lib/content';
 import { t, type Lang } from '../lib/i18n';
 
 interface Props {
@@ -25,8 +25,16 @@ const { lang } = Astro.props;
             const name = pick(project.name, lang);
             const thumb = thumbFor(project);
             const host = project.url ? project.url.replace(/^https?:\/\//, '').replace(/\/$/, '') : '';
+            const live = isVisibleNow(project);
             return (
-              <article class="site-row" data-reveal style={`--d:${(index * 0.05).toFixed(2)}s`}>
+              <article
+                class="site-row"
+                data-reveal
+                style={`--d:${(index * 0.05).toFixed(2)}s`}
+                data-visible-from={project.visibleFrom || undefined}
+                data-visible-until={project.visibleUntil || undefined}
+                hidden={!live}
+              >
                 <div class="site-row__media">
                   <div class="browser" style={placeholderStyle(project.id)}>
                     <div class="browser__bar">

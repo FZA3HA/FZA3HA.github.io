@@ -108,6 +108,32 @@ if (reduceMotion) {
   window.setTimeout(requestReveal, 2400);
 }
 
+/* ---------- scheduled cards ----------
+   Items with `visibleFrom` / `visibleUntil` are hidden by the build; this keeps
+   them in sync while a tab stays open, so a card appears the moment its window
+   opens (no rebuild, no cron job needed). */
+const scheduledEls = Array.from(
+  document.querySelectorAll<HTMLElement>('[data-visible-from], [data-visible-until]'),
+);
+
+if (scheduledEls.length > 0) {
+  const syncSchedule = () => {
+    const now = Date.now();
+    for (const el of scheduledEls) {
+      const from = el.dataset.visibleFrom ? Date.parse(el.dataset.visibleFrom) : Number.NaN;
+      const until = el.dataset.visibleUntil ? Date.parse(el.dataset.visibleUntil) : Number.NaN;
+      const visible = (Number.isNaN(from) || now >= from) && (Number.isNaN(until) || now < until);
+      if (el.hidden !== visible) continue;
+      el.hidden = !visible;
+      if (visible) el.classList.add('is-in');
+    }
+  };
+
+  syncSchedule();
+  window.setInterval(syncSchedule, 20000);
+  document.addEventListener('visibilitychange', syncSchedule);
+}
+
 /* ---------- 3d tilt (desktop only) ---------- */
 if (finePointer && !reduceMotion) {
   document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((el) => {

@@ -36,7 +36,25 @@ export type Project = {
   tags: string[];
   image: string;
   demo?: boolean;
+  /** Optional schedule (ISO 8601). The card is hidden before `visibleFrom`. */
+  visibleFrom?: string;
+  /** Optional schedule (ISO 8601). The card is hidden from `visibleUntil` on. */
+  visibleUntil?: string;
 };
+
+const stamp = (value?: string) => {
+  const time = value ? Date.parse(value) : Number.NaN;
+  return Number.isFinite(time) ? time : Number.NaN;
+};
+
+/** Is this item inside its (optional) scheduled window right now? */
+export function isVisibleNow(project: Project, now: number = Date.now()): boolean {
+  const from = stamp(project.visibleFrom);
+  const until = stamp(project.visibleUntil);
+  if (!Number.isNaN(from) && now < from) return false;
+  if (!Number.isNaN(until) && now >= until) return false;
+  return true;
+}
 
 export type LinkItem = {
   id: string;
