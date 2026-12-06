@@ -4,10 +4,11 @@ import * as THREE from 'three';
  * Hero scene: wireframe core + counter-rotating cage + rings + two particle
  * layers + halo sprite.
  * Performance rules:
- *  - DPR capped (1.5 mobile / 1.75 desktop)
+ *  - DPR capped (1.4 mobile / 1.75 desktop)
  *  - fewer particles on small screens
  *  - no shadows, no lights, no post-processing: every material is basic
  *  - paused when the canvas is off-screen or the tab is hidden
+ *  - skipped entirely on save-data / 2G / very low memory devices
  *  - single static frame when the user prefers reduced motion
  */
 export function initHeroScene(canvas: HTMLCanvasElement): () => void {
@@ -27,7 +28,7 @@ export function initHeroScene(canvas: HTMLCanvasElement): () => void {
     return () => {};
   }
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.5 : 1.75));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.4 : 1.75));
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
@@ -196,7 +197,7 @@ export function initHeroScene(canvas: HTMLCanvasElement): () => void {
     targetX = (event.clientY / window.innerHeight - 0.5) * 0.5;
     targetY = (event.clientX / window.innerWidth - 0.5) * 0.7;
   };
-  if (!reduceMotion) window.addEventListener('pointermove', onPointer, { passive: true });
+  if (!reduceMotion && !small) window.addEventListener('pointermove', onPointer, { passive: true });
 
   /* pause when not visible */
   let visible = true;

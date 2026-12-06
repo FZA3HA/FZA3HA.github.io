@@ -319,8 +319,18 @@ document.querySelectorAll<HTMLElement>('[data-year]').forEach((el) => {
 
 /* ---------- hero 3d scene (lazy) ---------- */
 const canvas = document.getElementById('heroCanvas') as HTMLCanvasElement | null;
-const isMobile = window.matchMedia('(max-width: 860px)').matches;
-if (canvas && !isMobile) {
+const compact = window.matchMedia('(max-width: 860px)').matches;
+const net = (navigator as Navigator & {
+  connection?: { saveData?: boolean; effectiveType?: string };
+  deviceMemory?: number;
+}).connection;
+const lowPower =
+  Boolean(net?.saveData) ||
+  /(^|-)2g$/.test(net?.effectiveType || '') ||
+  (compact && typeof (navigator as { deviceMemory?: number }).deviceMemory === 'number' &&
+    ((navigator as { deviceMemory?: number }).deviceMemory as number) <= 2);
+
+if (canvas && !lowPower) {
   const load = () => {
     import('./scene')
       .then(({ initHeroScene }) => initHeroScene(canvas))

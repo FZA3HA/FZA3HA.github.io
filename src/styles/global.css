@@ -1772,46 +1772,91 @@ html.no-js [data-reveal] {
     --glass-blur: 9px;
   }
   .hero {
-    padding-block: calc(var(--nav-h) + 32px) 84px;
+    padding-block: calc(var(--nav-h) + 24px) 48px;
   }
   .hero__grid {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* Mobile hero art: the same 3D scene, framed as a floating emblem under the
+     copy, with a silver halo + one rotating metallic arc (CSS only).
+     This replaces the old "empty" full-bleed orbs. */
   .hero__visual {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
+    position: relative;
+    inset: auto;
+    z-index: 1;
+    width: min(68vw, 300px);
+    aspect-ratio: 1 / 1;
+    margin: clamp(4px, 2vw, 14px) auto 0;
     opacity: 1;
     pointer-events: none;
-    overflow: hidden;
+    overflow: visible;
+    animation: orbFloat 10s ease-in-out infinite;
   }
-  .hero__visual::before,
+  .hero__visual::before {
+    content: '';
+    position: absolute;
+    inset: -17%;
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      rgba(255, 255, 255, 0.11),
+      rgba(255, 255, 255, 0.035) 56%,
+      transparent 72%
+    );
+    filter: blur(26px);
+    opacity: 0.95;
+    pointer-events: none;
+  }
   .hero__visual::after {
     content: '';
     position: absolute;
+    inset: 1%;
     border-radius: 50%;
-    filter: blur(56px);
-    opacity: 0.55;
+    background: conic-gradient(
+      from 200deg,
+      rgba(255, 255, 255, 0) 0deg,
+      rgba(255, 255, 255, 0.3) 68deg,
+      rgba(255, 255, 255, 0.06) 128deg,
+      rgba(255, 255, 255, 0) 190deg,
+      rgba(255, 255, 255, 0) 360deg
+    );
+    -webkit-mask: radial-gradient(closest-side, transparent 70%, #000 73%, #000 76.5%, transparent 79%);
+    mask: radial-gradient(closest-side, transparent 70%, #000 73%, #000 76.5%, transparent 79%);
+    animation: spin 26s linear infinite;
+    opacity: 0.9;
     pointer-events: none;
-    will-change: transform;
   }
-  .hero__visual::before {
-    width: 70vw;
-    height: 70vw;
-    top: -15%;
-    left: -15%;
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.16), transparent 68%);
-    animation: floatOrb1 18s ease-in-out infinite;
-  }
-  .hero__visual::after {
-    width: 58vw;
-    height: 58vw;
-    bottom: -18%;
-    right: -12%;
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.10), transparent 70%);
-    animation: floatOrb2 22s ease-in-out infinite;
+  .hero__canvas {
+    inset: -7%;
+    width: 114%;
+    height: 114%;
   }
   .hero__visual .orbit-chip {
+    display: block;
+    padding: 5px 10px;
+    font-size: 0.6rem;
+  }
+  .hero__visual .orbit-chip:nth-child(2) {
+    inset-block-start: 4%;
+    inset-inline-start: -7%;
+  }
+  .hero__visual .orbit-chip:nth-child(3) {
+    inset-block-start: 20%;
+    inset-inline-end: -5%;
+  }
+  .hero__visual .orbit-chip:nth-child(4) {
+    inset-block-end: 21%;
+    inset-inline-start: -9%;
+  }
+  .hero__visual .orbit-chip:nth-child(5) {
+    inset-block-end: 5%;
+    inset-inline-end: -3%;
+  }
+  .hero__scroll {
+    display: none;
+  }
+  /* the orbit chips already show these words — no need to repeat them */
+  .hero__focus {
     display: none;
   }
   .hero__text {
@@ -1915,14 +1960,15 @@ html.no-js [data-reveal] {
   }
 }
 
-/* ---------- mobile hero orbs ---------- */
-@keyframes floatOrb1 {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(6vw, 4vh) scale(1.18); }
-}
-@keyframes floatOrb2 {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(-5vw, -6vh) scale(1.12); }
+/* ---------- mobile hero emblem ---------- */
+@keyframes orbFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
 }
 
 
