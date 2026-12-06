@@ -10,6 +10,30 @@ const onScroll = () => nav?.toggleAttribute('data-scrolled', window.scrollY > 8)
 onScroll();
 window.addEventListener('scroll', onScroll, { passive: true });
 
+/* ---------- mobile app bar: hide on scroll down, reveal on scroll up ---------- */
+const compactNav = window.matchMedia('(max-width: 860px)');
+let lastScrollY = window.scrollY;
+
+const onCompactScroll = () => {
+  const y = window.scrollY;
+  if (!compactNav.matches || nav?.hasAttribute('data-open')) {
+    nav?.removeAttribute('data-hidden');
+    lastScrollY = y;
+    return;
+  }
+  const delta = y - lastScrollY;
+  if (y < 120) nav?.removeAttribute('data-hidden');
+  else if (delta > 7) nav?.setAttribute('data-hidden', '');
+  else if (delta < -7) nav?.removeAttribute('data-hidden');
+  if (Math.abs(delta) > 7) lastScrollY = y;
+};
+
+window.addEventListener('scroll', onCompactScroll, { passive: true });
+compactNav.addEventListener('change', () => {
+  nav?.removeAttribute('data-hidden');
+  lastScrollY = window.scrollY;
+});
+
 const closeMenu = () => {
   nav?.removeAttribute('data-open');
   burger?.setAttribute('aria-expanded', 'false');
@@ -132,6 +156,31 @@ if (scheduledEls.length > 0) {
   syncSchedule();
   window.setInterval(syncSchedule, 20000);
   document.addEventListener('visibilitychange', syncSchedule);
+}
+
+/* ---------- mobile tab bar: active section ---------- */
+const tabbar = document.querySelector<HTMLElement>('.tabbar');
+if (tabbar) {
+  const links = Array.from(tabbar.querySelectorAll<HTMLAnchorElement>('a[data-tab]'));
+  const sections = links
+    .map((link) => document.querySelector<HTMLElement>(link.getAttribute('href') || ''))
+    .filter((el): el is HTMLElement => Boolean(el));
+
+  const syncTabs = () => {
+    if (sections.length === 0) return;
+    const line = window.innerHeight * 0.42;
+    let active = sections[0];
+    for (const section of sections) {
+      if (section.getBoundingClientRect().top <= line) active = section;
+    }
+    for (const link of links) {
+      link.classList.toggle('is-active', link.getAttribute('href') === `#${active.id}`);
+    }
+  };
+
+  syncTabs();
+  window.addEventListener('scroll', syncTabs, { passive: true });
+  window.addEventListener('resize', syncTabs);
 }
 
 /* ---------- 3d tilt (desktop only) ---------- */

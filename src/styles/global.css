@@ -216,6 +216,22 @@ ol {
   overflow: hidden;
 }
 
+/* slow silver aurora: gives the glass something to refract */
+.bg-fx__glow {
+  animation: auroraDrift 34s ease-in-out infinite alternate;
+}
+@keyframes auroraDrift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-2.5%, 1.5%, 0) scale(1.06);
+  }
+  100% {
+    transform: translate3d(2%, -1.5%, 0) scale(1.03);
+  }
+}
+
 .bg-fx__grid {
   position: absolute;
   inset: -2px;
@@ -1980,4 +1996,451 @@ html.no-js [data-reveal] {
 .form__fallback { display: none; align-items: center; gap: 8px; margin-block-start: 14px; padding: 10px 18px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.22); font-size: 0.82rem; color: var(--white); transition: background 0.25s, border-color 0.25s; }
 .form__fallback.is-on { display: inline-flex; }
 .form__fallback:hover { background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.4); }
+
+/* =====================================================================
+   GLASS V2  —  stronger, clearer glass surfaces
+   Appended last on purpose: it only overrides paint, never layout.
+   ===================================================================== */
+:root {
+  --glass-2:
+    linear-gradient(
+      155deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.065) 38%,
+      rgba(255, 255, 255, 0.02) 62%,
+      rgba(255, 255, 255, 0.09) 100%
+    );
+  --glass-line-2: rgba(255, 255, 255, 0.24);
+  --glass-blur-2: 22px;
+}
+
+/* ---------- floating glass nav ---------- */
+.site-nav {
+  inset-block-start: calc(10px + env(safe-area-inset-top, 0px));
+  inset-inline: 10px;
+  height: calc(var(--nav-h) - 10px);
+  padding-inline: 14px;
+  border: 1px solid var(--glass-line-2);
+  border-radius: 999px;
+  background:
+    var(--glass-2),
+    rgba(7, 9, 11, 0.46);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.07),
+    0 22px 60px -30px rgba(0, 0, 0, 0.95);
+}
+.site-nav[data-scrolled] {
+  background:
+    var(--glass-2),
+    rgba(7, 9, 11, 0.74);
+  border-color: rgba(255, 255, 255, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    0 26px 64px -26px rgba(0, 0, 0, 0.98);
+}
+.site-nav[data-open] {
+  border-end-start-radius: 18px;
+  border-end-end-radius: 18px;
+}
+.nav__panel {
+  inset-block-start: calc(var(--nav-h) + 6px + env(safe-area-inset-top, 0px));
+  inset-inline: 10px;
+  border: 1px solid var(--glass-line-2);
+  border-radius: 22px;
+  background:
+    var(--glass-2),
+    rgba(7, 9, 11, 0.82);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  backdrop-filter: blur(26px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 30px 70px -30px #000;
+}
+
+/* ---------- panels: clearer glass, brighter chrome edge ---------- */
+.card,
+.link-card,
+.skill-group,
+.form,
+.about__portrait,
+.empty-state,
+.browser {
+  border-color: var(--glass-line-2);
+  background:
+    var(--glass-2),
+    rgba(30, 35, 42, 0.32);
+  -webkit-backdrop-filter: blur(var(--glass-blur-2)) saturate(175%);
+  backdrop-filter: blur(var(--glass-blur-2)) saturate(175%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.07),
+    0 34px 80px -42px rgba(0, 0, 0, 0.95);
+}
+.card::before,
+.link-card::before,
+.skill-group::before,
+.form::before,
+.about__portrait::before,
+.empty-state::before,
+.browser::before {
+  opacity: 0.78;
+}
+.card:hover::before,
+.link-card:hover::before,
+.skill-group:hover::before,
+.about__portrait:hover::before,
+.browser:hover::before,
+.site-row:hover .browser::before {
+  opacity: 1;
+}
+/* same pointer sheen on link cards, so the whole grid reacts */
+.link-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  background: radial-gradient(
+    300px 300px at var(--tx, 50%) var(--ty, 50%),
+    rgba(255, 255, 255, 0.1),
+    transparent 68%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.link-card:hover::after {
+  opacity: 1;
+}
+
+/* ---------- small controls: real glass instead of flat tint ---------- */
+.chip,
+.tag,
+.orbit-chip,
+.lang-btn,
+.burger,
+.icon-btn,
+.link-card__icon {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.03));
+  -webkit-backdrop-filter: blur(14px) saturate(165%);
+  backdrop-filter: blur(14px) saturate(165%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.input {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(0, 0, 0, 0.3));
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.input:focus {
+  border-color: rgba(255, 255, 255, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 0 0 4px rgba(255, 255, 255, 0.07);
+}
+
+/* anchor jumps must clear the floating bar */
+.section[id],
+section[id] {
+  scroll-margin-block-start: calc(var(--nav-h) + 24px);
+}
+
+/* =====================================================================
+   MOBILE APP SHELL  —  bottom tab bar + card-style sections
+   ===================================================================== */
+.tabbar {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  body {
+    padding-block-end: calc(86px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .tabbar {
+    position: fixed;
+    inset-inline: 10px;
+    inset-block-end: calc(10px + env(safe-area-inset-bottom, 0px));
+    z-index: 62;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    padding: 7px 6px;
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    border-radius: 26px;
+    background:
+      linear-gradient(160deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.05) 46%, rgba(4, 5, 7, 0.5));
+    -webkit-backdrop-filter: blur(24px) saturate(185%);
+    backdrop-filter: blur(24px) saturate(185%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.42),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+      0 20px 50px -22px rgba(0, 0, 0, 0.98);
+  }
+  .tabbar a {
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+    padding: 7px 2px 6px;
+    border-radius: 19px;
+    color: var(--muted);
+    font-size: 0.6rem;
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+    transition:
+      color 0.25s ease,
+      background 0.25s ease,
+      transform 0.2s ease;
+  }
+  .tabbar a svg {
+    opacity: 0.72;
+    transition: opacity 0.25s ease;
+  }
+  .tabbar a.is-active {
+    color: var(--white);
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.05));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.45),
+      0 10px 22px -14px rgba(0, 0, 0, 0.95);
+  }
+  .tabbar a.is-active svg {
+    opacity: 1;
+  }
+  .tabbar a:active {
+    transform: scale(0.95);
+  }
+
+  /* the tab bar replaces the burger on phones */
+  .burger,
+  .nav__panel {
+    display: none;
+  }
+
+  /* every section becomes a glass sheet instead of a flat list */
+  .section {
+    padding-block: 42px;
+  }
+  .cards,
+  .links-grid,
+  .skills-grid {
+    gap: 14px;
+  }
+  .card,
+  .link-card,
+  .skill-group,
+  .form,
+  .about__portrait,
+  .empty-state {
+    border-radius: 24px;
+  }
+
+  /* website rows: separated glass cards */
+  .site-row,
+  .site-row:nth-child(even) {
+    border-block: 0;
+    border: 1px solid var(--glass-line-2);
+    border-radius: 24px;
+    padding: 14px;
+    margin-block-end: 14px;
+    background:
+      var(--glass-2),
+      rgba(24, 28, 34, 0.34);
+    -webkit-backdrop-filter: blur(18px) saturate(165%);
+    backdrop-filter: blur(18px) saturate(165%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.34),
+      0 24px 56px -34px rgba(0, 0, 0, 0.95);
+  }
+  .site-row:last-child {
+    border-block-end: 1px solid var(--glass-line-2);
+  }
+
+  .hero__visual {
+    width: min(74vw, 320px);
+  }
+  .brand__name {
+    font-size: 0.82rem;
+    letter-spacing: 0.2em;
+  }
+}
+
+/* =====================================================================
+   MOBILE APP IMPRESSION  —  profile-style hero, centered sheet titles,
+   auto-hiding app bar and a dock. Desktop is untouched.
+   ===================================================================== */
+.hero__avatar {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  /* --- app bar slides away while you read, returns on scroll up --- */
+  .site-nav {
+    transition:
+      transform 0.38s cubic-bezier(0.3, 0.7, 0.2, 1),
+      background 0.35s ease,
+      border-color 0.35s ease;
+  }
+  .site-nav[data-hidden] {
+    transform: translateY(calc(-100% - 16px));
+  }
+
+  /* --- hero becomes a profile screen --- */
+  .hero {
+    padding-block: calc(var(--nav-h) + 20px + env(safe-area-inset-top, 0px)) 40px;
+    text-align: center;
+  }
+  .hero__text {
+    display: grid;
+    justify-items: center;
+    max-width: 100%;
+  }
+  .hero__avatar {
+    display: grid;
+    place-items: center;
+    width: 78px;
+    height: 78px;
+    margin: 0 auto 16px;
+    padding: 3px;
+    border-radius: 50%;
+    background: conic-gradient(
+      from 210deg,
+      rgba(255, 255, 255, 0.55),
+      rgba(255, 255, 255, 0.05) 42%,
+      rgba(255, 255, 255, 0.4) 68%,
+      rgba(255, 255, 255, 0.05)
+    );
+    box-shadow: 0 20px 46px -22px rgba(0, 0, 0, 0.95);
+  }
+  .hero__avatar img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: #07090b;
+    filter: brightness(1.3) contrast(1.05);
+  }
+  .hero__badge {
+    margin-inline: auto;
+    background: linear-gradient(150deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03));
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+  .hero__role {
+    justify-content: center;
+    margin-block-start: 16px;
+  }
+  .hero__role::after {
+    display: none;
+  }
+  .hero__tagline {
+    margin-block-start: 12px;
+    max-width: 34ch;
+  }
+  .hero__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    margin-block-start: 24px;
+    gap: 10px;
+  }
+  .hero__actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .hero__visual {
+    width: min(60vw, 262px);
+    margin-block-start: 16px;
+  }
+
+  /* --- section titles behave like sheet headers --- */
+  .section__head {
+    max-width: 100%;
+    margin-inline: auto;
+    margin-block-end: 30px;
+    text-align: center;
+  }
+  .section__head .eyebrow {
+    justify-content: center;
+  }
+  .section__lead {
+    margin-inline: auto;
+  }
+
+  /* --- dock: the active tab gets a tiny lamp --- */
+  .tabbar a.is-active {
+    position: relative;
+  }
+  .tabbar a.is-active::after {
+    content: '';
+    position: absolute;
+    inset-block-end: 5px;
+    inset-inline-start: 50%;
+    translate: -50% 0;
+    width: 14px;
+    height: 2px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.75);
+  }
+
+  /* --- touch feedback: cards press in like app tiles --- */
+  .card,
+  .link-card,
+  .site-row {
+    transition: transform 0.18s ease;
+  }
+  .card:active,
+  .link-card:active,
+  .site-row:active {
+    transform: scale(0.985);
+  }
+}
+
+/* short phones: tighten the profile stack so the emblem stays above the dock */
+@media (max-width: 860px) and (max-height: 820px) {
+  .hero {
+    padding-block: calc(var(--nav-h) + 12px + env(safe-area-inset-top, 0px)) 28px;
+  }
+  .hero__avatar {
+    width: 64px;
+    height: 64px;
+    margin-block-end: 12px;
+  }
+  .hero__brand {
+    margin-block-start: 8px;
+  }
+  .hero__role {
+    margin-block-start: 12px;
+  }
+  .hero__tagline {
+    margin-block-start: 10px;
+    font-size: 0.94rem;
+    line-height: 1.7;
+  }
+  .hero__actions {
+    margin-block-start: 18px;
+  }
+  .hero__visual {
+    width: min(56vw, 218px);
+    margin-block-start: 12px;
+  }
+}
+
+@media (max-width: 860px) and (max-height: 740px) {
+  .hero__avatar {
+    width: 56px;
+    height: 56px;
+    margin-block-end: 10px;
+  }
+  .hero__brand {
+    font-size: clamp(2.7rem, 15vw, 4rem);
+  }
+  .hero__visual {
+    width: min(50vw, 188px);
+  }
+}
+
 

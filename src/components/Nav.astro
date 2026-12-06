@@ -19,6 +19,14 @@ const items: { href: string; key: UIKey; n: string }[] = [
   { href: '#skills', key: 'nav.skills', n: '05' },
   { href: '#contact', key: 'nav.contact', n: '06' },
 ];
+
+const tabs: { href: string; key: UIKey; icon: string }[] = [
+  { href: '#about', key: 'nav.about', icon: 'user' },
+  { href: '#programs', key: 'nav.programs', icon: 'code' },
+  { href: '#sites', key: 'nav.sites', icon: 'globe' },
+  { href: '#links', key: 'nav.links', icon: 'link' },
+  { href: '#contact', key: 'nav.contact', icon: 'mail' },
+];
 ---
 
 <header class="site-nav" id="siteNav">
@@ -68,3 +76,14 @@ const items: { href: string; key: UIKey; n: string }[] = [
     {t(lang, 'nav.lang')} <span>⇄</span>
   </a>
 </div>
+
+<nav class="tabbar" aria-label={lang === 'ar' ? 'تنقل سريع' : 'Quick navigation'}>
+  {
+    tabs.map((tab) => (
+      <a href={tab.href} data-tab>
+        <Icon name={tab.icon} size={18} />
+        <span>{t(lang, tab.key)}</span>
+      </a>
+    ))
+  }
+</nav>
