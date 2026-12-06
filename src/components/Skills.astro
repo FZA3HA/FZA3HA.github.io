@@ -1,5 +1,7 @@
 ---
 import { site, pick } from '../lib/content';
+import LocationBar from './LocationBar.astro';
+import { districtFor } from '../lib/world';
 import { t, type Lang } from '../lib/i18n';
 
 interface Props {
@@ -7,10 +9,19 @@ interface Props {
 }
 
 const { lang } = Astro.props;
+const district = districtFor('skills');
 ---
 
-<section class="section" id="skills">
+<section
+  class="section location"
+  id="skills"
+  data-location="skills"
+  data-sector={district.num}
+  data-label={district.name[lang]}
+>
   <div class="container">
+    <LocationBar lang={lang} id="skills" />
+
     <div class="section__head" data-reveal>
       <span class="eyebrow">{t(lang, 'skills.eyebrow')}</span>
       <h2 class="section__title">{t(lang, 'skills.title')}</h2>
@@ -29,5 +40,7 @@ const { lang } = Astro.props;
         ))
       }
     </div>
+
+    <LocationBar lang={lang} id="skills" part="foot" />
   </div>
 </section>

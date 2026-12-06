@@ -58,6 +58,277 @@ window.addEventListener('resize', () => {
   if (window.innerWidth > 1024) closeMenu();
 });
 
+/* ---------- entry gate ---------- */
+const gate = document.querySelector<HTMLElement>('[data-gate]');
+if (gate) {
+  const forceGate = /[?&]gate\b/.test(location.search);
+  if (forceGate) document.documentElement.classList.remove('is-entered');
+
+  if (document.documentElement.classList.contains('is-entered')) {
+    gate.remove();
+  } else {
+    const enterBtn = gate.querySelector<HTMLButtonElement>('[data-gate-enter]');
+    let entered = false;
+
+    const enter = () => {
+      if (entered) return;
+      entered = true;
+      try {
+        sessionStorage.setItem('fz:world', '1');
+      } catch {
+        /* ignore */
+      }
+      gate.classList.add('is-out');
+      document.body.style.removeProperty('overflow');
+      window.setTimeout(() => {
+        gate.remove();
+        document.documentElement.classList.add('is-entered');
+        window.dispatchEvent(new Event('scroll'));
+      }, 720);
+    };
+
+    enterBtn?.addEventListener('click', enter);
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === 'Escape' || event.key === ' ') enter();
+    });
+    document.body.style.setProperty('overflow', 'hidden');
+    enterBtn?.focus({ preventScroll: true });
+    window.setTimeout(enter, reduceMotion ? 900 : 4600);
+  }
+}
+
+/* ---------- world router ----------
+   Every place is rendered in the page for search engines and for the no JavaScript
+   fallback. With JavaScript, one place is shown at a time and travel between them
+   goes through a short chrome flash instead of a long scroll. */
+const root = document.documentElement;
+const PLACES = ['about', 'citizens', 'programs', 'sites', 'links', 'skills', 'contact'];
+const locationEls = Array.from(document.querySelectorAll<HTMLElement>('[data-location]'));
+const atriumEl = document.querySelector<HTMLElement>('[data-atrium]');
+const travelEl = document.querySelector<HTMLElement>('[data-travel]');
+const hudSector = document.querySelector<HTMLElement>('[data-hud-sector]');
+const homeLabel = atriumEl?.dataset.label || '';
+let atriumScroll = window.scrollY;
+let travelTimer = 0;
+
+const setHud = (label: string) => {
+  if (hudSector) hudSector.textContent = label;
+};
+
+const applyView = (id: string | null) => {
+  if (!atriumEl) return;
+
+  if (!id) {
+    root.dataset.view = 'atrium';
+    delete root.dataset.location;
+    for (const el of locationEls) el.classList.remove('is-location-active');
+    setHud(homeLabel);
+    return;
+  }
+
+  const target = locationEls.find((el) => el.dataset.location === id);
+  if (!target) {
+    applyView(null);
+    return;
+  }
+
+  root.dataset.view = 'location';
+  root.dataset.location = id;
+  for (const el of locationEls) el.classList.toggle('is-location-active', el === target);
+  target.tabIndex = -1;
+  target.focus({ preventScroll: true });
+  setHud(target.dataset.label || id);
+};
+
+const swapView = (id: string | null) => {
+  applyView(id);
+  window.scrollTo(0, id ? 0 : atriumScroll);
+  window.dispatchEvent(new Event('scroll'));
+  window.dispatchEvent(new Event('resize'));
+};
+
+const travelTo = (id: string | null, push = true) => {
+  if (!atriumEl) return;
+  const current = root.dataset.location || null;
+  if (root.dataset.view === 'location' && current === id) return;
+  if (root.dataset.view === 'atrium' && id === null) {
+    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    return;
+  }
+
+  if (push) {
+    if (root.dataset.view === 'atrium') atriumScroll = window.scrollY;
+    history.pushState({ world: id }, '', id ? `#${id}` : location.pathname);
+  }
+
+  window.clearTimeout(travelTimer);
+  if (reduceMotion || !travelEl) {
+    swapView(id);
+    return;
+  }
+
+  travelEl.classList.add('is-on');
+  travelTimer = window.setTimeout(() => {
+    swapView(id);
+    travelEl.classList.remove('is-on');
+  }, 230);
+};
+
+if (atriumEl && locationEls.length > 0) {
+  const initial = (location.hash || '').replace('#', '');
+  if (PLACES.includes(initial)) {
+    applyView(initial);
+    window.scrollTo(0, 0);
+  } else {
+    applyView(null);
+  }
+
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented) return;
+    const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href]');
+    if (!link) return;
+    if (link.target && link.target !== '_self') return;
+    if (link.hasAttribute('download')) return;
+
+    if (link.hasAttribute('data-world-home')) {
+      try {
+        if (new URL(link.href).pathname === location.pathname) {
+          event.preventDefault();
+          travelTo(null);
+        }
+      } catch {
+        /* ignore */
+      }
+      return;
+    }
+
+    const href = link.getAttribute('href') || '';
+    if (!href.startsWith('#')) return;
+    const id = href.slice(1);
+    if (PLACES.includes(id)) {
+      event.preventDefault();
+      travelTo(id);
+    } else if (id === 'world') {
+      event.preventDefault();
+      travelTo(null);
+    }
+  });
+
+  const syncFromUrl = () => {
+    const id = (location.hash || '').replace('#', '');
+    if (PLACES.includes(id)) {
+      applyView(id);
+      window.scrollTo(0, 0);
+    } else {
+      applyView(null);
+      window.scrollTo(0, atriumScroll);
+    }
+    window.dispatchEvent(new Event('scroll'));
+  };
+
+  window.addEventListener('popstate', syncFromUrl);
+  window.addEventListener('hashchange', syncFromUrl);
+}
+
+/* ---------- world clock ---------- */
+const clockEls = Array.from(
+  document.querySelectorAll<HTMLElement>('[data-world-clock], [data-hud-clock]'),
+);
+if (clockEls.length > 0) {
+  const timeFormat = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Africa/Cairo',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true,
+  });
+  const tick = () => {
+    const value = timeFormat.format(new Date());
+    for (const el of clockEls) el.textContent = value;
+  };
+  tick();
+  window.setInterval(tick, 1000);
+}
+
+/* ---------- citizen join ---------- */
+for (const button of Array.from(document.querySelectorAll<HTMLButtonElement>('[data-citizen-enter]'))) {
+  button.addEventListener('click', () => {
+    const form = document.getElementById(button.getAttribute('aria-controls') || '');
+    if (!form) return;
+    const open = form.hasAttribute('hidden');
+    if (open) {
+      form.removeAttribute('hidden');
+      form.querySelector<HTMLInputElement>('input[name="name"]')?.focus({ preventScroll: true });
+    } else {
+      form.setAttribute('hidden', '');
+    }
+    button.setAttribute('aria-expanded', String(open));
+  });
+}
+
+/* ---------- citizen join submit ----------
+   Sends name + description to the owner. Nothing is added to #citizens
+   automatically; the owner approves or rejects. Nothing is persisted here. */
+for (const joinForm of Array.from(document.querySelectorAll<HTMLFormElement>('[data-citizen-join]'))) {
+  joinForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const status = joinForm.querySelector<HTMLElement>('[data-citizen-status]');
+    const data = new FormData(joinForm);
+    const name = (data.get('name') || '').toString().trim();
+    const description = (data.get('description') || '').toString().trim();
+    const text = `طلب انضمام للسكان (FZA3HA)\nالاسم: ${name}\nالوصف: ${description}`;
+    const submitBtn = joinForm.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
+    if (status) status.textContent = '';
+
+    const tasks: Promise<unknown>[] = [];
+    let ok = false;
+
+    const endpoint = joinForm.dataset.endpoint?.trim() || '';
+    if (endpoint) {
+      tasks.push(
+        fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ name, description, kind: 'citizen-join', message: text, _subject: 'FZA3HA — طلب انضمام للسكان' }),
+        })
+          .then((r) => { if (r.ok) ok = true; })
+          .catch(() => {}),
+      );
+    }
+
+    const tgToken = joinForm.dataset.tgToken?.trim() || '';
+    const tgChat = joinForm.dataset.tgChat?.trim() || '';
+    const tgEndpoint = joinForm.dataset.tgEndpoint?.trim() || '';
+    const tgUrl = tgEndpoint || (tgToken && tgChat ? `https://api.telegram.org/bot${tgToken}/sendMessage` : '');
+    if (tgUrl) {
+      tasks.push(
+        fetch(tgUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: tgChat, text, disable_web_page_preview: true }),
+        })
+          .then((r) => { if (r.ok) ok = true; })
+          .catch(() => {}),
+      );
+    }
+
+    try {
+      await Promise.all(tasks);
+    } catch {
+      /* ok stays false */
+    }
+
+    if (ok) {
+      if (status) status.textContent = joinForm.dataset.sent || '';
+      joinForm.reset();
+    } else {
+      if (status) status.textContent = joinForm.dataset.error || '';
+    }
+    if (submitBtn) submitBtn.disabled = false;
+  });
+}
+
 /* ---------- language preference ---------- */
 document.querySelectorAll<HTMLElement>('[data-lang-switch]').forEach((el) => {
   el.addEventListener('click', () => {
@@ -158,23 +429,15 @@ if (scheduledEls.length > 0) {
   document.addEventListener('visibilitychange', syncSchedule);
 }
 
-/* ---------- mobile tab bar: active section ---------- */
+/* ---------- mobile tab bar: active place ---------- */
 const tabbar = document.querySelector<HTMLElement>('.tabbar');
 if (tabbar) {
   const links = Array.from(tabbar.querySelectorAll<HTMLAnchorElement>('a[data-tab]'));
-  const sections = links
-    .map((link) => document.querySelector<HTMLElement>(link.getAttribute('href') || ''))
-    .filter((el): el is HTMLElement => Boolean(el));
 
   const syncTabs = () => {
-    if (sections.length === 0) return;
-    const line = window.innerHeight * 0.42;
-    let active = sections[0];
-    for (const section of sections) {
-      if (section.getBoundingClientRect().top <= line) active = section;
-    }
+    const activeId = root.dataset.view === 'location' ? root.dataset.location : null;
     for (const link of links) {
-      link.classList.toggle('is-active', link.getAttribute('href') === `#${active.id}`);
+      link.classList.toggle('is-active', activeId !== null && link.getAttribute('href') === `#${activeId}`);
     }
   };
 

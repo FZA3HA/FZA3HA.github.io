@@ -1,0 +1,99 @@
+---
+import Icon from './Icon.astro';
+import Marquee from './Marquee.astro';
+import { site, pick } from '../lib/content';
+import { t, type Lang } from '../lib/i18n';
+import { citizens, innerDistrict, outerDistricts, world } from '../lib/world';
+
+interface Props {
+  lang: Lang;
+  items: string[];
+}
+
+const { lang, items } = Astro.props;
+const founder = t(lang, 'atrium.founder');
+---
+
+<section class="atrium" id="world" data-atrium data-label={lang === 'ar' ? 'المدخل' : 'Entry'}>
+  <span class="atrium__floor" aria-hidden="true"></span>
+  <span class="atrium__beams" aria-hidden="true"></span>
+
+  <div class="atrium__inner">
+    <div class="atrium__copy">
+      <p class="atrium__founder">
+        <span class="atrium__founder-line" aria-hidden="true"></span>
+        {founder}
+      </p>
+
+      <h1 class="atrium__brand">{site.brand}</h1>
+      <p class="atrium__role">{pick(site.role, lang)}</p>
+      <p class="atrium__tagline">{pick(site.tagline, lang)}</p>
+
+      <div class="atrium__actions">
+        <a class="btn btn--primary" href="#about">
+          {t(lang, 'atrium.enter')}
+          <Icon name="arrow-up-right" size={17} />
+        </a>
+        <a class="btn btn--ghost" href="#contact">{t(lang, 'atrium.embassy')}</a>
+      </div>
+
+      <p class="atrium__hint">{t(lang, 'atrium.hint')}</p>
+    </div>
+
+    <div class="atrium__map">
+      <div class="atlas" data-atlas>
+        <svg class="atlas__plan" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+          <circle class="atlas__orbit atlas__orbit--edge" cx="50" cy="50" r="47"></circle>
+          <circle class="atlas__orbit" cx="50" cy="50" r="36"></circle>
+          <circle class="atlas__orbit atlas__orbit--dash" cx="50" cy="50" r="27"></circle>
+          <circle class="atlas__orbit atlas__orbit--soft" cx="50" cy="50" r="16"></circle>
+          {outerDistricts.map((district) => (
+            <line class="atlas__spoke" x1="50" y1="50" x2={district.x} y2={district.y}></line>
+          ))}
+        </svg>
+
+        <span class="atlas__sweep" aria-hidden="true"></span>
+        <span class="atlas__halo" aria-hidden="true"></span>
+
+        <a class="atlas__core" href="#about" aria-label={`${t(lang, 'atrium.enter')} — ${t(lang, 'atrium.hq')}`}>
+          <canvas class="atlas__canvas" id="heroCanvas"></canvas>
+          <span class="atlas__core-label">
+            <b>{t(lang, 'atrium.hq')}</b>
+            <i>{t(lang, 'atrium.youAreHere')}</i>
+          </span>
+        </a>
+
+        {
+          outerDistricts.map((district) => (
+            <a
+              class="atlas__node"
+              href={`#${district.id}`}
+              style={`left:${district.x}%;top:${district.y}%`}
+              aria-label={`${district.name[lang]} — ${district.code}`}
+            >
+              <span class="atlas__dot">{district.num}</span>
+              <span class="atlas__label">{district.name[lang]}</span>
+            </a>
+          ))
+        }
+      </div>
+
+      <a class="atrium__ring" href="#citizens">
+        <span class="atrium__ring-code">{innerDistrict.code}</span>
+        <span class="atrium__ring-name">{innerDistrict.name[lang]}</span>
+        <span class="atrium__ring-count">{citizens.length} {t(lang, 'atrium.residents')}</span>
+        <Icon name="arrow-up-right" size={15} />
+      </a>
+    </div>
+  </div>
+
+  <div class="atrium__rail" aria-hidden="true">
+    <span class="atrium__live"><i></i>{t(lang, 'atrium.online')}</span>
+    <span>{world.sectorCount} {t(lang, 'atrium.sectors')}</span>
+    <span>{citizens.length} {t(lang, 'atrium.residents')}</span>
+    <span class="atrium__grid">{world.coordinates}</span>
+    <span class="atrium__clock" data-world-clock>--:--:--</span>
+  </div>
+
+  <Marquee items={items} />
+</section>

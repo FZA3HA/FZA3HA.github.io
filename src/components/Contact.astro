@@ -1,6 +1,8 @@
 ---
 import Icon from './Icon.astro';
+import LocationBar from './LocationBar.astro';
 import { site, pick, activeSocials, telegram } from '../lib/content';
+import { districtFor } from '../lib/world';
 import { t, type Lang } from '../lib/i18n';
 
 interface Props {
@@ -8,6 +10,7 @@ interface Props {
 }
 
 const { lang } = Astro.props;
+const district = districtFor('contact');
 
 const messages = {
   sending: t(lang, 'contact.sending'),
@@ -25,8 +28,16 @@ const bodyText = lang === 'ar' ? 'الاسم: \nالبريد: \nالرسالة: 
 const gmailHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(site.email || '')}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
 ---
 
-<section class="section" id="contact">
+<section
+  class="section location"
+  id="contact"
+  data-location="contact"
+  data-sector={district.num}
+  data-label={district.name[lang]}
+>
   <div class="container">
+    <LocationBar lang={lang} id="contact" />
+
     <div class="contact__grid">
       <div data-reveal>
         <span class="eyebrow">{t(lang, 'contact.eyebrow')}</span>
@@ -122,5 +133,7 @@ const gmailHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComp
         }
       </form>
     </div>
+
+    <LocationBar lang={lang} id="contact" part="foot" />
   </div>
 </section>

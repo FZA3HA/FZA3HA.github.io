@@ -1,8 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Hero from '../components/Hero.astro';
-import Marquee from '../components/Marquee.astro';
+import Atrium from '../components/Atrium.astro';
 import About from '../components/About.astro';
+import Citizens from '../components/Citizens.astro';
 import Programs from '../components/Programs.astro';
 import Sites from '../components/Sites.astro';
 import Links from '../components/Links.astro';
@@ -16,10 +16,10 @@ const description = pick(site.tagline, 'ar');
 const marquee = [...site.focus, 'Python', 'FastAPI', 'Astro', 'Automation', 'CLI'];
 ---
 
-<BaseLayout lang={lang} title={title} description={description}>
-  <Hero lang={lang} />
-  <Marquee items={marquee} />
+<BaseLayout lang={lang} title={title} description={description} intro>
+  <Atrium lang={lang} items={marquee} />
   <About lang={lang} />
+  <Citizens lang={lang} />
   <Programs lang={lang} />
   <Sites lang={lang} />
   <Links lang={lang} />

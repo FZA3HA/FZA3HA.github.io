@@ -1,7 +1,10 @@
 ---
 import '../styles/global.css';
+import '../styles/world.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import Intro from '../components/Intro.astro';
+import Hud from '../components/Hud.astro';
 import { site, activeSocials } from '../lib/content';
 import type { Lang } from '../lib/i18n';
 
@@ -10,9 +13,10 @@ interface Props {
   title: string;
   description: string;
   noindex?: boolean;
+  intro?: boolean;
 }
 
-const { lang, title, description, noindex = false } = Astro.props;
+const { lang, title, description, noindex = false, intro = false } = Astro.props;
 
 const dir = lang === 'ar' ? 'rtl' : 'ltr';
 const altHref = lang === 'ar' ? '/en/' : '/';
@@ -90,6 +94,18 @@ const personLd = {
         } catch (e) {}
       })();
     </script>
+    <script is:inline>
+      (function () {
+        try {
+          var places = ['about', 'citizens', 'programs', 'sites', 'links', 'skills', 'contact'];
+          var hash = (location.hash || '').replace('#', '');
+          var root = document.documentElement;
+          root.dataset.view = places.indexOf(hash) !== -1 ? 'location' : 'atrium';
+          if (places.indexOf(hash) !== -1) root.dataset.location = hash;
+          if (sessionStorage.getItem('fz:world') === '1') root.classList.add('is-entered');
+        } catch (e) {}
+      })();
+    </script>
 
     <script type="application/ld+json" set:html={JSON.stringify(personLd)} />
   </head>
@@ -97,8 +113,12 @@ const personLd = {
   <body>
     <a class="skip-link" href="#main">{(lang === 'ar' ? 'روح للمحتوى' : 'Skip to content')}</a>
 
+    {intro && <Intro lang={lang} />}
+
     <div class="bg-fx" aria-hidden="true">
       <div class="bg-fx__grid"></div>
+      <div class="bg-fx__horizon"></div>
+      <div class="bg-fx__orbit"></div>
       <div class="bg-fx__glow"></div>
       <div class="bg-fx__spot"></div>
       <div class="bg-fx__grain"></div>
@@ -111,6 +131,9 @@ const personLd = {
     </main>
 
     <Footer lang={lang} />
+
+    <Hud lang={lang} />
+    <div class="travel" data-travel aria-hidden="true"></div>
 
     <script>
       import '../scripts/main';

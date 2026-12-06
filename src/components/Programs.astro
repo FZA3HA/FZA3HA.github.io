@@ -1,6 +1,8 @@
 ---
 import Icon from './Icon.astro';
+import LocationBar from './LocationBar.astro';
 import { programs, pick, initials, placeholderStyle, thumbFor } from '../lib/content';
+import { districtFor } from '../lib/world';
 import { t, type Lang } from '../lib/i18n';
 
 interface Props {
@@ -8,10 +10,19 @@ interface Props {
 }
 
 const { lang } = Astro.props;
+const district = districtFor('programs');
 ---
 
-<section class="section" id="programs">
+<section
+  class="section location"
+  id="programs"
+  data-location="programs"
+  data-sector={district.num}
+  data-label={district.name[lang]}
+>
   <div class="container">
+    <LocationBar lang={lang} id="programs" />
+
     <div class="section__head" data-reveal>
       <span class="eyebrow">{t(lang, 'programs.eyebrow')}</span>
       <h2 class="section__title">{t(lang, 'programs.title')}</h2>
@@ -80,5 +91,7 @@ const { lang } = Astro.props;
         </div>
       )
     }
+
+    <LocationBar lang={lang} id="programs" part="foot" />
   </div>
 </section>

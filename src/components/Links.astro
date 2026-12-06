@@ -1,6 +1,8 @@
 ---
 import Icon from './Icon.astro';
+import LocationBar from './LocationBar.astro';
 import { links, pick } from '../lib/content';
+import { districtFor } from '../lib/world';
 import { t, type Lang } from '../lib/i18n';
 
 interface Props {
@@ -8,6 +10,7 @@ interface Props {
 }
 
 const { lang } = Astro.props;
+const district = districtFor('links');
 const isInternal = (url: string) => url.startsWith('#') || url.startsWith('/');
 const arrowFor = (url: string) => {
   if (!url.startsWith('#')) return 'arrow-up-right';
@@ -19,8 +22,16 @@ const arrowFor = (url: string) => {
 };
 ---
 
-<section class="section section--tight" id="links">
+<section
+  class="section section--tight location"
+  id="links"
+  data-location="links"
+  data-sector={district.num}
+  data-label={district.name[lang]}
+>
   <div class="container">
+    <LocationBar lang={lang} id="links" />
+
     <div class="section__head" data-reveal>
       <span class="eyebrow">{t(lang, 'links.eyebrow')}</span>
       <h2 class="section__title">{t(lang, 'links.title')}</h2>
@@ -55,5 +66,7 @@ const arrowFor = (url: string) => {
         </div>
       )
     }
+
+    <LocationBar lang={lang} id="links" part="foot" />
   </div>
 </section>
