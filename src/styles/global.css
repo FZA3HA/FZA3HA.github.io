@@ -1793,6 +1793,9 @@ html.no-js [data-reveal] {
   .hero__grid {
     grid-template-columns: minmax(0, 1fr);
   }
+  .hero__visual {
+    display: none;
+  }
   /* Mobile hero art: the same 3D scene, framed as a floating emblem under the
      copy, with a silver halo + one rotating metallic arc (CSS only).
      This replaces the old "empty" full-bleed orbs. */
@@ -2368,22 +2371,6 @@ section[id] {
   }
   .section__lead {
     margin-inline: auto;
-  }
-
-  /* --- dock: the active tab gets a tiny lamp --- */
-  .tabbar a.is-active {
-    position: relative;
-  }
-  .tabbar a.is-active::after {
-    content: '';
-    position: absolute;
-    inset-block-end: 5px;
-    inset-inline-start: 50%;
-    translate: -50% 0;
-    width: 14px;
-    height: 2px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.75);
   }
 
   /* --- touch feedback: cards press in like app tiles --- */

@@ -51,6 +51,16 @@ burger?.addEventListener('click', () => {
 
 panel?.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
 
+/* Clicking anywhere outside the open menu closes it. */
+document.addEventListener('click', (event) => {
+  if (!nav?.hasAttribute('data-open')) return;
+  const target = event.target;
+  if (!(target instanceof Node)) return;
+  if (panel?.contains(target)) return;
+  if (burger?.contains(target)) return;
+  closeMenu();
+});
+
 window.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') closeMenu();
 });

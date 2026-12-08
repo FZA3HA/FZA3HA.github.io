@@ -65,7 +65,7 @@ export const ui = {
     'contact.altMail': 'أو من تطبيق البريد',
     'contact.emailLabel': 'إيميل مباشر',
     'footer.rights': 'كل الحقوق محفوظة',
-    'footer.made': 'اتبنى بـ Astro وThree.js',
+    'footer.made': 'اتبنى بواسطة FZA3HA & OpenCode',
     'footer.top': 'فوق',
     'footer.admin': 'لوحة التحكم',
     'notFound.title': 'الصفحة مش موجودة',
