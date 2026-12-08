@@ -11,7 +11,6 @@ const { lang } = Astro.props;
 const home = lang === 'ar' ? '/' : '/en/';
 
 const nav: { href: string; key: UIKey }[] = [
-  { href: '#world', key: 'nav.world' },
   { href: '#programs', key: 'nav.programs' },
   { href: '#sites', key: 'nav.sites' },
   { href: '#links', key: 'nav.links' },
@@ -22,7 +21,7 @@ const nav: { href: string; key: UIKey }[] = [
 <footer class="site-footer">
   <div class="container">
     <div class="footer__top">
-      <a class="brand" href={home} data-world-home aria-label={site.brand}>
+      <a class="brand" href={home} aria-label={site.brand}>
         <img class="brand__logo" src="/logo-256.webp" alt="" width="38" height="38" loading="lazy" />
         <span class="brand__name">{site.brand}</span>
       </a>
