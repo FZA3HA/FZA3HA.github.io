@@ -640,8 +640,8 @@ html[lang='ar'] .section__title {
   font-family: var(--font-latin);
   font-weight: 700;
   font-size: clamp(3.6rem, 12.5vw, 10rem);
-  line-height: 0.84;
-  letter-spacing: -0.045em;
+  line-height: 1.22;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
   background: var(--chrome);
   -webkit-background-clip: text;
@@ -1932,7 +1932,8 @@ html.no-js [data-reveal] {
     height: 34px;
   }
   .hero__brand {
-    font-size: clamp(3.4rem, 18vw, 5.4rem);
+    max-width: 100%;
+    font-size: clamp(2.9rem, 15vw, 4.4rem);
   }
   .hero__role::after {
     display: none;
