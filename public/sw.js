@@ -1,5 +1,5 @@
 /* Minimal service worker: offline cache + always-fresh pages. */
-const CACHE = 'fza3ha-v2';
+const CACHE = 'fza3ha-v3';
 const CORE = ['/', '/admin/', '/manifest.webmanifest', '/admin-manifest.webmanifest', '/logo-256.webp'];
 
 self.addEventListener('install', (event) => {

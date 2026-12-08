@@ -58,6 +58,12 @@ html[lang='en'] {
   --font-body: 'Caveat', 'Space Grotesk', cursive;
   --font-latin: 'Caveat', 'Space Grotesk', cursive;
 }
+/* Latin words on the Arabic page keep the English font (Caveat).
+   Arabic glyphs fall back to IBM Plex Sans Arabic. */
+html[lang='ar'] {
+  --font-body: 'Caveat', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-latin: 'Caveat', 'Space Grotesk', 'IBM Plex Sans Arabic', sans-serif;
+}
 html[lang='en'] body {
   font-size: 18px;
   line-height: 1.55;
