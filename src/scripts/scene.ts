@@ -13,7 +13,7 @@ import * as THREE from 'three';
  *  - skipped entirely on save-data / 2G / very low memory devices (main.ts)
  */
 
-const MORPH = 1.6;
+const MORPH = 1.2;
 const MAX_DELAY = MORPH * 0.45;
 const MORPH_DUR = MORPH - MAX_DELAY;
 
@@ -273,7 +273,7 @@ function fillWordmarkShape(count: number, out: Float32Array): void {
     }
     /* band of the 512x512 logo that holds only the wordmark */
     const x0 = 92;
-    const x1 = 430;
+    const x1 = 420;
     const y0 = 326;
     const y1 = 426;
     const pts: number[] = [];
@@ -286,7 +286,7 @@ function fillWordmarkShape(count: number, out: Float32Array): void {
         const k = (y * S + x) * 4;
         if (data[k + 3] < 120) continue;
         const lum = 0.299 * data[k] + 0.587 * data[k + 1] + 0.114 * data[k + 2];
-        if (lum < 112) continue;
+        if (lum < 70) continue;
         pts.push(x, y);
         if (x < minX) minX = x;
         if (x > maxX) maxX = x;
@@ -302,19 +302,13 @@ function fillWordmarkShape(count: number, out: Float32Array): void {
     const scale = Math.min(5.4 / bw, 2.0 / bh);
     const cx = (minX + maxX) / 2;
     const cy = (minY + maxY) / 2;
-    const order = new Uint32Array(total);
-    for (let i = 0; i < total; i++) order[i] = i;
-    const picks = Math.min(count, total);
-    for (let i = 0; i < picks; i++) {
-      const r = i + Math.floor(Math.random() * (total - i));
-      const tmp = order[i];
-      order[i] = order[r];
-      order[r] = tmp;
-    }
+    /* even stride through the mask: every stroke gets the same share of
+       particles, so the full "FZA3HA" stays solid instead of breaking up */
     for (let i = 0; i < count; i++) {
-      const k = order[i % total] * 2;
-      const jx = (Math.random() - 0.5) * 0.7;
-      const jy = (Math.random() - 0.5) * 0.7;
+      const idx = total > count ? Math.floor((i * total) / count) % total : i % total;
+      const k = idx * 2;
+      const jx = (Math.random() - 0.5) * 0.6;
+      const jy = (Math.random() - 0.5) * 0.6;
       out[i * 3] = (pts[k] + jx - cx) * scale;
       out[i * 3 + 1] = -(pts[k + 1] + jy - cy) * scale;
       out[i * 3 + 2] = (Math.random() - 0.5) * 0.08;
@@ -360,12 +354,12 @@ export function initHeroScene(canvas: HTMLCanvasElement): () => void {
   const logoPos = new Float32Array(count * 3);
   logoPos.set(spherePos);
   const shapes: { name: string; hold: number; positions: Float32Array }[] = [
-    { name: 'sphere', hold: 3.1, positions: spherePos },
-    { name: 'wordmark', hold: 3.9, positions: textPos },
-    { name: 'logo', hold: 3.5, positions: logoPos },
-    { name: 'galaxy', hold: 2.8, positions: makeGalaxy(count) },
-    { name: 'torus', hold: 2.8, positions: makeTorus(count) },
-    { name: 'helix', hold: 2.7, positions: makeHelix(count) },
+    { name: 'sphere', hold: 1.6, positions: spherePos },
+    { name: 'wordmark', hold: 5.0, positions: textPos },
+    { name: 'logo', hold: 4.6, positions: logoPos },
+    { name: 'galaxy', hold: 1.9, positions: makeGalaxy(count) },
+    { name: 'torus', hold: 1.9, positions: makeTorus(count) },
+    { name: 'helix', hold: 1.9, positions: makeHelix(count) },
   ];
   fillWordmarkShape(count, textPos);
   fillLogoShape(count, logoPos);
