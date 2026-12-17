@@ -96,8 +96,6 @@ if (finePointer && !reduceMotion) {
         raf = 0;
         root.style.setProperty('--mx', `${mx}px`);
         root.style.setProperty('--my', `${my}px`);
-        root.style.setProperty('--px', ((mx / window.innerWidth) * 2 - 1).toFixed(3));
-        root.style.setProperty('--py', ((my / window.innerHeight) * 2 - 1).toFixed(3));
       });
     },
     { passive: true },

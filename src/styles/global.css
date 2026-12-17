@@ -59,10 +59,12 @@ html[lang='en'] {
   --font-latin: 'Caveat', 'Space Grotesk', cursive;
 }
 /* Latin words on the Arabic page keep the English font (Caveat).
-   Arabic glyphs fall back to IBM Plex Sans Arabic. */
+   Arabic glyphs fall back to Alexandria / IBM Plex Sans Arabic. */
 html[lang='ar'] {
+  --font-display: 'Caveat', 'Alexandria', 'IBM Plex Sans Arabic', system-ui, sans-serif;
   --font-body: 'Caveat', 'IBM Plex Sans Arabic', system-ui, sans-serif;
   --font-latin: 'Caveat', 'Space Grotesk', 'IBM Plex Sans Arabic', sans-serif;
+  --font-mono: 'Caveat', 'JetBrains Mono', 'IBM Plex Sans Arabic', ui-monospace, SFMono-Regular, Consolas, monospace;
 }
 html[lang='en'] body {
   font-size: 18px;
@@ -704,11 +706,6 @@ html[lang='ar'] .section__title {
   aspect-ratio: 1 / 1;
   z-index: 1;
 }
-html.has-pointer .hero__visual {
-  transform: translate3d(calc(var(--px, 0) * 10px), calc(var(--py, 0) * 10px), 0);
-  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
-  will-change: transform;
-}
 .hero__visual::before {
   content: '';
   position: absolute;
@@ -751,10 +748,6 @@ html.has-pointer .hero__visual {
     0 10px 30px -12px rgba(0, 0, 0, 0.9);
   animation: float 7s ease-in-out infinite;
   animation-delay: var(--delay, 0s);
-  /* independent transform: parallax never fights the float animation */
-  translate: calc(var(--px, 0) * 16px) calc(var(--py, 0) * 16px);
-  transition: translate 0.4s ease-out;
-  will-change: translate;
 }
 .orbit-chip:nth-child(2) {
   inset-block-start: 8%;
@@ -1218,6 +1211,16 @@ html[dir='rtl'] .browser {
   position: relative;
   aspect-ratio: 16 / 10;
   background: radial-gradient(120% 100% at 20% 0%, var(--ph-a, #22262a), var(--ph-b, #080a0c) 70%);
+}
+.browser__thumb {
+  position: absolute;
+  inset: 0;
+  display: block;
+  cursor: pointer;
+}
+.browser__thumb:focus-visible {
+  outline: 2px solid var(--line-2);
+  outline-offset: -2px;
 }
 .browser__body img {
   width: 100%;
@@ -1799,13 +1802,10 @@ html.no-js [data-reveal] {
   .hero__grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .hero__visual {
-    display: none;
-  }
   /* Mobile hero art: the same 3D scene, framed as a floating emblem under the
-     copy, with a silver halo + one rotating metallic arc (CSS only).
-     This replaces the old "empty" full-bleed orbs. */
+     copy, with a silver halo + one rotating metallic arc (CSS only). */
   .hero__visual {
+    display: block;
     position: relative;
     inset: auto;
     z-index: 1;

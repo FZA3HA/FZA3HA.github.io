@@ -18,7 +18,10 @@ const dir = lang === 'ar' ? 'rtl' : 'ltr';
 const altHref = lang === 'ar' ? '/en/' : '/';
 const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://fza3ha.github.io').href;
 const altUrl = new URL(altHref, Astro.site ?? 'https://fza3ha.github.io').href;
-const ogImage = new URL('/og.jpg', Astro.site ?? 'https://fza3ha.github.io').href;
+const siteOrigin = Astro.site ?? 'https://fza3ha.github.io';
+const ogImage = new URL(lang === 'ar' ? '/og-ar.jpg' : '/og-en.jpg', siteOrigin).href;
+const ogImageAlt =
+  lang === 'ar' ? 'FZA3HA — مطوّر بايثون ومواقع ويب' : 'FZA3HA — Python & Web Developer';
 
 const personLd = {
   '@context': 'https://schema.org',
@@ -55,12 +58,18 @@ const personLd = {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:secure_url" content={ogImage} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="1200" />
+    <meta property="og:image:alt" content={ogImageAlt} />
     <meta property="og:locale" content={lang === 'ar' ? 'ar_AR' : 'en_US'} />
     <meta property="og:locale:alternate" content={lang === 'ar' ? 'en_US' : 'ar_AR'} />
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
